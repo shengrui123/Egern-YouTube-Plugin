@@ -1,7 +1,7 @@
 name: 彩云天气净化
 description: >-
-  刷新兼容版：仅清理独立广告及推广接口；
-  不解密天气、活动和账号域名，不修改会员状态。
+  清理广告、我的页面已知营销入口，并关闭服务端下发的小助手标签；
+  不解密天气主域名，不修改会员状态；内置入口可能无法隐藏。
 author: ddgksf2013（原规则及逻辑）；shengrui123（Egern 适配）
 homepage: https://github.com/shengrui123/Egern-YouTube-Plugin
 icon: cloud.sun.fill
@@ -14,19 +14,29 @@ url_rewrites:
   - match: '^https?://ad\.cyapi\.cn/v\d+(?:[/?].*)?$'
     location: http://reject-dict/
 
+  # 已知营销入口，来源：RuCu6 / Kelee 彩云天气规则；不拦截账号资料接口。
+  - match: '^https?://biz\.cyapi\.cn/(?:p/v1/(?:entries|trial_card/info)|v2/product)(?:\?|$)'
+    location: http://reject-dict/
+
+  # 已知页面推广条件接口，不拦截整个 config 或天气请求。
+  - match: '^https?://starplucker\.cyapi\.cn/v3/config/cypage/\w+/conditions(?:/[^?]*)?(?:\?|$)'
+    location: http://reject-dict/
+
 scriptings:
   - http_response:
       name: 彩云天气响应净化
-      match: '^https?://starplucker\.cyapi\.cn/v\d+/(?:operation/(?:homefeatures|feeds|banners|features)|notification/message_center|config/cypage|campaigns)(?:\?|$)'
+      match: '^https?://(?:wrapper\.cyapi\.cn/v\d+/activity|starplucker\.cyapi\.cn/v\d+/(?:operation/(?:homefeatures|feeds|banners|features)|notification/message_center|config/cypage|campaigns))(?:\?|$)'
       script_url: '{{{SCRIPT_BASE}}}/caiyun.response.js'
       body_required: true
       max_size: 2097152
       timeout: 10
 
-# 不对 api.caiyunapp.com、wrapper.cyapi.cn 或 biz.* 启用 MitM。
+# api.caiyunapp.com 保持不解密；wrapper / biz 仅用于界面配置和营销入口。
 # URL 路径不命中脚本，并不代表同域名的其他 HTTPS 请求不会被解密。
 mitm:
   hostnames:
     includes:
       - ad.cyapi.cn
       - starplucker.cyapi.cn
+      - wrapper.cyapi.cn
+      - biz.cyapi.cn

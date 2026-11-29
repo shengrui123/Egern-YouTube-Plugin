@@ -11,9 +11,10 @@ export default async function(ctx) {
   } catch {
     return;
   }
-  // Also protect installations that still have the old, broader YAML cached.
-  if (url.hostname !== 'starplucker.cyapi.cn') return;
-  const endpoint = url.pathname.match(/^\/v\d+\/(operation\/(?:homefeatures|feeds|banners|features)|notification\/message_center|config\/cypage|campaigns)$/)?.[1];
+  // Keep the weather API and account responses untouched.
+  const isActivity = url.hostname === 'wrapper.cyapi.cn' && /^\/v\d+\/activity$/.test(url.pathname);
+  if (!isActivity && url.hostname !== 'starplucker.cyapi.cn') return;
+  const endpoint = isActivity ? 'activity' : url.pathname.match(/^\/v\d+\/(operation\/(?:homefeatures|feeds|banners|features)|notification\/message_center|config\/cypage|campaigns)$/)?.[1];
   if (!endpoint) return;
 
   let originalBody;
@@ -40,6 +41,27 @@ export default async function(ctx) {
     }
   };
   switch (endpoint) {
+    case 'activity':
+      if (!Array.isArray(data.activities)) break;
+      if (url.searchParams.get('type_id') === 'A03') {
+        // Source: zirawell/R-Store caiyunapp.sgmodule (2026-01-22).
+        // Preserve all fields and explicitly disable existing tab switches.
+        for (const item of data.activities) {
+          if (isObject(item) && typeof item.feature === 'boolean' && item.feature) {
+            item.feature = false;
+            changed = true;
+          }
+        }
+      } else {
+        // Clear promotional items without fabricating a successful response.
+        for (const item of data.activities) {
+          if (isObject(item) && Array.isArray(item.items) && item.items.length) {
+            item.items = [];
+            changed = true;
+          }
+        }
+      }
+      break;
     case 'operation/homefeatures':
     case 'operation/banners':
       clearArray('data');
