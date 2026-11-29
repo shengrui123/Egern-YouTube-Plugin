@@ -1,4 +1,4 @@
-name: 哔哩哔哩去广告（兼容版 20261129.2）
+name: 哔哩哔哩去广告
 description: >-
   加载兼容版：保留开屏、首页等 JSON 接口及直播网页净化；
   停用 gRPC 改写、请求重试和空降助手，避免干扰弹幕与加载。
@@ -51,14 +51,14 @@ scriptings:
   - http_response:
       name: 哔哩哔哩 JSON 广告净化
       match: '^https://(?:app\.bilibili\.com/x/(?:resource/show/(?:tab/v2|skin)|v2/(?:splash/(?:show|event/list2)|feed/index(?:/story)?))|api\.bilibili\.com/(?:x/pd-proxy/tracker|pgc/(?:view/v2/app/season|page/channel))|api\.live\.bilibili\.com/xlive/(?:open-interface/v2/tracker/conf|app-interface/v2/index/feed|app-room/v1/index/getInfoBy(?:Room|User)))\?'
-      script_url: '{{{SCRIPT_BASE}}}/bilibili.json.response.js?v=20261129.2'
+      script_url: '{{{SCRIPT_BASE}}}/bilibili.json.response.js'
       body_required: true
       max_size: 10485760
       timeout: 10
   - http_response:
       name: 哔哩哔哩直播活动网页净化
       match: '^https://(?:live|www)\.bilibili\.com/blackboard/era/.+\.html\?'
-      script_url: '{{{SCRIPT_BASE}}}/bilibili.webpage.response.js?v=20261129.2'
+      script_url: '{{{SCRIPT_BASE}}}/bilibili.webpage.response.js'
       body_required: true
       max_size: 10485760
       timeout: 10
