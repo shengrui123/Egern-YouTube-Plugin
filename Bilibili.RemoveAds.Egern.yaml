@@ -1,7 +1,7 @@
 name: 哔哩哔哩去广告
 description: >-
-  加载兼容版：保留开屏、首页等 JSON 接口及直播网页净化；
-  停用 gRPC 改写、请求重试和空降助手，避免干扰弹幕与加载。
+  保留开屏、首页、直播及评论区净化，支持可选空降助手；
+  不代发 B 站请求，不修改弹幕配置，不拒绝 API 域名或禁用 QUIC。
 author: kokoryh（原脚本）；shengrui123（Egern 安全适配）
 homepage: https://github.com/shengrui123/Egern-YouTube-Plugin
 open_url: https://apps.apple.com/app/id736536022
@@ -13,6 +13,15 @@ compat_arguments_desc: SCRIPT_BASE 为配套脚本目录，无末尾斜杠；可
 
 # default_value 只作为设置页占位提示；配套脚本内另有相同默认值。
 env_schema:
+  purifyComment:
+    name: 过滤置顶评论广告
+    default_value: 'true'
+    options: ['true', 'false']
+  sponsorBlock:
+    name: 空降助手
+    description: 保留可选开关；查询 bsbsb.top，缓存15分钟，查询超时1秒即保留原弹幕。
+    default_value: 'false'
+    options: ['true', 'false']
   purifyWebpage:
     name: 净化直播活动网页
     default_value: 'true'
@@ -22,7 +31,7 @@ env_schema:
     default_value: error
     options: [off, error, warn, info, debug]
 
-# 兼容版不拒绝 API 域名、不强制禁用 QUIC，也不代理或改写 gRPC。
+# 不拒绝 API 域名、不禁用 QUIC；只处理评论响应及可选空降响应，不代发请求。
 
 url_rewrites:
   - match: '^https://line3-h5-mobile-api\.biligame\.com/game/live/large_card_material\?'
@@ -49,6 +58,22 @@ map_locals:
 
 scriptings:
   - http_response:
+      name: 哔哩哔哩评论净化及空降配置
+      match: '^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.(?:main\.community\.reply\.v1\.Reply/MainList|app\.(?:view|viewunite)\.v1\.View/ViewProgress)$'
+      script_url: '{{{SCRIPT_BASE}}}/bilibili.protobuf.response.js'
+      body_required: true
+      binary_body: true
+      max_size: 10485760
+      timeout: 5
+  - http_response:
+      name: 哔哩哔哩空降弹幕提示
+      match: '^https://(?:grpc\.biliapi\.net|app\.bilibili\.com)/bilibili\.community\.service\.dm\.v1\.DM/DmSegMobile$'
+      script_url: '{{{SCRIPT_BASE}}}/bilibili.sponsor.response.js'
+      body_required: true
+      binary_body: true
+      max_size: 10485760
+      timeout: 5
+  - http_response:
       name: 哔哩哔哩 JSON 广告净化
       match: '^https://(?:app\.bilibili\.com/x/(?:resource/show/(?:tab/v2|skin)|v2/(?:splash/(?:show|event/list2)|feed/index(?:/story)?))|api\.bilibili\.com/(?:x/pd-proxy/tracker|pgc/(?:view/v2/app/season|page/channel))|api\.live\.bilibili\.com/xlive/(?:open-interface/v2/tracker/conf|app-interface/v2/index/feed|app-room/v1/index/getInfoBy(?:Room|User)))\?'
       script_url: '{{{SCRIPT_BASE}}}/bilibili.json.response.js'
@@ -66,6 +91,7 @@ scriptings:
 mitm:
   hostnames:
     includes:
+      - grpc.biliapi.net
       - app.bilibili.com
       - api.bilibili.com
       - api.live.bilibili.com
