@@ -34,13 +34,14 @@ async function normalizedGrpcBody(ctx, bytes) {
 
 export default async function(ctx) {
   const url = ctx.request?.url ?? '';
-  const isComment = /\/bilibili\.main\.community\.reply\.v1\.Reply\/MainList$/.test(url);
-  const isProgress = /\/bilibili\.app\.(?:view|viewunite)\.v1\.View\/ViewProgress$/.test(url);
-  if (!isComment && !(isProgress && enabled(ctx.env, 'sponsorBlock', false))) return;
   if (ctx.response?.status !== 200) return;
 
   const originalBody = new Uint8Array(await ctx.response.arrayBuffer());
   const grpcBody = await normalizedGrpcBody(ctx, originalBody);
+  if (grpcBody.length < 5 || grpcBody[0] !== 0 ||
+      new DataView(grpcBody.buffer, grpcBody.byteOffset, grpcBody.byteLength).getUint32(1) !== grpcBody.length - 5) {
+    return {body: originalBody};
+  }
   const $request = {
     url,
     method: ctx.request?.method ?? 'GET',
@@ -98,7 +99,7 @@ export default async function(ctx) {
         }));
       }
       const body = result.bodyBytes ?? result.body;
-      if (body == null) return finish();
+      if (body == null) return finish({body: originalBody});
       return finish({body: body instanceof ArrayBuffer ? new Uint8Array(body) : body});
     };
 

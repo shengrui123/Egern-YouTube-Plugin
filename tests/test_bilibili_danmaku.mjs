@@ -24,7 +24,7 @@ const dm=field(4,new Uint8Array([8,1,16,1]));
 for(const enabled of ['false','true']) for(const gzip of [false,true]) {
  const c=ctx(progress,join(dm,unknown),{sponsorBlock:enabled},gzip);
  const result=await clean(c);
- assert.deepEqual(result?.body??frame(join(dm,unknown),gzip), enabled==='true'?frame(join(dm,unknown)):frame(join(dm,unknown),gzip));checked++;
+ assert.deepEqual(result?.body??frame(join(dm,unknown),gzip), frame(join(dm,unknown)));checked++;
 }
 const reply='bilibili.main.community.reply.v1.Reply/MainList';
 const top=s=>field(14,field(12,text(1,s)));
@@ -70,5 +70,12 @@ for(const mode of ['error','empty','malformed','missing-request','multi-frame'])
 }
 const off=make();off.env.sponsorBlock='false';off.request.arrayBuffer=forbidden;off.response.arrayBuffer=forbidden;
 assert.equal(await sponsor(off),undefined);checked++;
-assert.equal(await clean(ctx('bilibili.community.service.dm.v1.DM/DmView',original)),undefined);checked++;
+assert.deepEqual((await clean(ctx('bilibili.community.service.dm.v1.DM/DmView',original))).body,frame(original));checked++;
+// Request optimization must retain the original connection, never synthesize a response.
+for (const optimizeRequest of ['true','false']) for(const gzip of [false,true]) {
+ const c=ctx('bilibili.main.community.reply.v1.Reply/MainList',unknown,{optimizeRequest});
+ const input=frame(unknown,gzip);c.request.arrayBuffer=async()=>buf(input);
+ const r=await request(c);
+ assert.deepEqual(r?.body??input,optimizeRequest==='true'?frame(unknown):input);checked++;
+}
 console.log(`Bilibili: ${checked} comment, danmaku and SponsorBlock regression cases passed`);
