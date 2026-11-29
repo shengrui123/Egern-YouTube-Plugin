@@ -42,18 +42,6 @@ env_schema:
     options: [off, error, warn, info, debug]
 
 rules:
-  - domain:
-      match: api.biliapi.com
-      policy: REJECT
-  - domain:
-      match: app.biliapi.com
-      policy: REJECT
-  - domain:
-      match: api.biliapi.net
-      policy: REJECT
-  - domain:
-      match: app.biliapi.net
-      policy: REJECT
   - and:
       match:
         - domain_suffix:
@@ -67,20 +55,25 @@ rules:
               - domain_keyword:
                   match: p2p
       policy: REJECT
-  # 强制相关接口回退到可被 HTTPS 解密处理的 TCP/HTTP2。
+  # 仅对原本需要 HTTP/2 净化的主机回退，其他主机使用客户端选择的协议。
   - and:
       match:
-        - domain_suffix:
-            match: bilibili.com
         - protocol:
             match: quic
-      policy: REJECT
-  - and:
-      match:
-        - domain_suffix:
-            match: biliapi.net
-        - protocol:
-            match: quic
+        - or:
+            match:
+              - domain:
+                  match: grpc.biliapi.net
+              - domain:
+                  match: app.bilibili.com
+              - domain:
+                  match: api.bilibili.com
+              - domain:
+                  match: api.live.bilibili.com
+              - domain:
+                  match: live.bilibili.com
+              - domain:
+                  match: www.bilibili.com
       policy: REJECT
 
 url_rewrites:
