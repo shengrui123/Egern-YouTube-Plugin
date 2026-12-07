@@ -106,9 +106,9 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Taobao.F
 https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Hongguo.RemoveAds.Egern.yaml
 ```
 
-模组通过 Egern 原生域名规则拦截穿山甲 SDK 和备用域名、`ads*-normal(-lq).zijieapi.com` 广告投放主机，以及 `p*-ad-sign.byteimg.com` 广告素材主机。这部分规则无需启用 HTTPS 解密，其他 App 若使用相同广告主机也会命中。`pstatp.com`、`snssdk.com` 和 `byteimg.com` 下的共享主机按具体广告路径过滤。
+模组拦截剧集插播的 `v*-reading-ad.qznovelvod.com` 视频素材及带 `daily` 前缀的变体。正片使用的 `*-reading-video.qznovelvod.com` 可照常匹配其他分流规则。广告投放主机覆盖 `ads*-normal.zijieapi.com` 及 `hl`、`lf`、`lq` 三条线路。域名规则无需启用 HTTPS 解密，其他 App 使用相同广告主机时也会命中。`pstatp.com`、`snssdk.com` 和 `byteimg.com` 下的共享主机按具体广告路径过滤。插播主机和备用线路见 [home-dns-adblock 抓包记录](https://github.com/abclq/home-dns-adblock/blob/main/docs/domain-list.md)。
 
-更新模组后，彻底退出红果短剧再打开，分别检查开屏和剧集插播。若仍出现广告，可清理 App 缓存后复测，并在 Egern 请求记录中核对广告出现时的域名、命中规则及策略。域名规则按顺序匹配，若请求先命中较宽的 `DIRECT` 等规则，应调整顺序。共享主机的 HTTPS 路径过滤需要安装并信任 Egern 的 MITM CA 证书并启用 HTTPS 解密。若遇到证书固定或 HTTPS 流量未被解密，路径过滤可能失效。
+刷新模组并清理红果 App 缓存后，彻底退出并重开 App，连续切换几集验证。Egern 请求记录中，可查 `红果插播视频素材` 和 `字节广告投放接口` 两条规则的 `REJECT` 命中。域名规则按顺序匹配，若请求先命中较宽的 `DIRECT` 等规则，应调整顺序。共享主机的 HTTPS 路径过滤需要安装并信任 Egern 的 MITM CA 证书并启用 HTTPS 解密。
 
 新版已完成本地配置和匹配验证，实际去广告效果仍待当前 iOS 版本真机复测。
 
