@@ -106,11 +106,13 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Taobao.F
 https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Hongguo.RemoveAds.Egern.yaml
 ```
 
-模组使用 Egern 原生域名规则拒绝穿山甲广告服务，并对 `pangolin-sdk-toutiao.com`、`pstatp.com`、`snssdk.com` 和 `byteimg.com` 上明确的广告路径执行 URL Rewrite 拒绝。范围包括开屏和应用内广告请求、广告包及图片素材；不修改会员、金币、解锁或奖励状态。共享域名的普通视频与图片路径不在匹配范围内。
+模组通过 Egern 原生域名规则拦截穿山甲 SDK 和备用域名、`ads*-normal(-lq).zijieapi.com` 广告投放主机，以及 `p*-ad-sign.byteimg.com` 广告素材主机。这部分规则无需启用 HTTPS 解密，其他 App 若使用相同广告主机也会命中。`pstatp.com`、`snssdk.com` 和 `byteimg.com` 下的共享主机按具体广告路径过滤。
 
-使用前请安装并信任 Egern 的 MITM CA 证书，启用 HTTPS 解密，然后重启红果短剧。MITM 列表包含共享的字节域名；若客户端启用了证书固定、使用 QUIC 或变更接口，相关 URL 规则可能不生效。当前仅按公开规则转换并验证语法及匹配范围，尚无红果 iOS 真机抓包与实际开屏、播放测试；无法保证覆盖全部广告，尤其是缓存、内嵌或服务端插入的广告。
+更新模组后，彻底退出红果短剧再打开，分别检查开屏和剧集插播。若仍出现广告，可清理 App 缓存后复测，并在 Egern 请求记录中核对广告出现时的域名、命中规则及策略。域名规则按顺序匹配，若请求先命中较宽的 `DIRECT` 等规则，应调整顺序。共享主机的 HTTPS 路径过滤需要安装并信任 Egern 的 MITM CA 证书并启用 HTTPS 解密。若遇到证书固定或 HTTPS 流量未被解密，路径过滤可能失效。
 
-规则参考：[HongGuo-Surge-Native.sgmodule](https://github.com/doovvip/sublink-worker2/blob/main/surge-modules/HongGuo-Surge-Native.sgmodule)；Egern 规范：[Modules](https://egernapp.com/docs/configuration/modules/)、[Rules](https://egernapp.com/docs/configuration/rules/)、[URL Rewriting](https://egernapp.com/docs/configuration/url_rewrites/)。
+新版已完成本地配置和匹配验证，实际去广告效果仍待当前 iOS 版本真机复测。
+
+规则来源包括 [doovvip 的 Surge 模块](https://github.com/doovvip/sublink-worker2/blob/main/surge-modules/HongGuo-Surge-Native.sgmodule)、[HongGuo Lite](https://github.com/k6nfmm7dbr-commits/hongguo-lite)、[FFDNS 的 Loon 插件](https://github.com/Thelongdarkorg/loon-plugins/blob/main/hongguo_ad_block.plugin)及 [ProxyRule 的广告域名清单](https://github.com/GooseAIAgent/ProxyRule/blob/main/Surge/hongguo-ads/hongguo-ads.list)。配置格式见 [Egern 域名规则](https://egernapp.com/docs/configuration/rules/)和 [URL 重写文档](https://egernapp.com/docs/configuration/url_rewrites/)。
 
 ## Apple Intelligence 分流
 
