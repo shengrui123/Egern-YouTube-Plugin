@@ -1,14 +1,15 @@
 name: rancho 私有 DNS 优化
-description: 将截图中的 6 个指定域名交由两台私有 DoH 并行解析，采用最快响应。无需脚本或 MitM 证书。
+description: 仅为 6 个指定域名并行查询 4 个私有 DoH 上游，采用最快响应。无需脚本或 MITM 证书。
 author: shengrui123
 icon: network
-# 从用户截图手动转写；未保留原订阅的 user_id 和 signature。
 # 仅针对原有六个完整域名生效，不扩展到其子域名。
 dns:
   upstreams:
     rancho_private_dns:
-      - https://js-stream-4346a-txcdn.apishimano.club/292f105ae785d1845a8799971ac3a14b/dns-query
-      - https://api-79879a-stream-cdn.digitalpet.store/cd5fc87b78fa44d36792c463871cbcb2/dns-query
+      - https://cdn-iqyjs-dka45-cdn.apishimano.club/292f105ae785d1845a8799971ac3a14b/dns-query
+      - https://api-79879a-stream-cdn.digitalpet.store/55ad1g/dns-query
+      - https://e281577c-1b33-4321-a037-2e14451c193e.mcwy.xyz/dns-query/54tqsfd56a
+      - https://3dm-cdnjs-70980dasd-dsagiqy.digitalpet.store/2geif10ww/dns-query
   forward:
     - domain:
         match: jsetn-jspthyjkl256cdn.api.myinba55.com
