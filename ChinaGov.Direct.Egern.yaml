@@ -1,12 +1,19 @@
 name: 中国政务域名直连
-description: gov.cn 及其子域名使用真实 IP 并直连。对所有应用生效，无法隐藏系统 VPN 状态。
+description: gov.cn、ctdidcii.cn 及其子域名使用真实 IP 并直连。对所有应用生效，无法隐藏系统 VPN 状态。
 bypass_tunnel_proxy:
   - gov.cn
   - '*.gov.cn'
+  - ctdidcii.cn
+  - '*.ctdidcii.cn'
 real_ip_domains:
   - gov.cn
   - '*.gov.cn'
+  - ctdidcii.cn
+  - '*.ctdidcii.cn'
 rules:
   - domain_suffix:
       match: gov.cn
+      policy: DIRECT
+  - domain_suffix:
+      match: ctdidcii.cn
       policy: DIRECT
