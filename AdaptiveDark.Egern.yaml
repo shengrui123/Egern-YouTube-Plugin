@@ -1,0 +1,35 @@
+name: 自动深色模式 · App 内网页
+description: >-
+  跟随网页收到的系统外观切换，仅适用于指定域名的 HTML 页面，无法修改原生界面。
+  默认测试 example.com，使用前请设置域名并启用 HTTPS 解密。
+author: shengrui123
+homepage: https://github.com/shengrui123/Egern-YouTube-Plugin
+icon: circle.lefthalf.filled
+
+compat_arguments:
+  HOST1: example.com
+  HOST2: unused2.invalid
+  HOST3: unused3.invalid
+compat_arguments_desc: >-
+  每项填一个完整网页域名，例如 m.example.com，不含协议、端口、路径或通配符。
+  未用项保留默认值。解密覆盖整个域名，请避开登录、支付等敏感站点。
+
+mitm:
+  hostnames:
+    includes:
+      - '{{{HOST1}}}'
+      - '{{{HOST2}}}'
+      - '{{{HOST3}}}'
+
+scriptings:
+  - http_response:
+      name: 网页跟随系统外观
+      match: '^https://(?:{{{HOST1}}}|{{{HOST2}}}|{{{HOST3}}})(?::443)?/'
+      script_url: https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/scripts/adaptive-dark.response.js
+      env:
+        darkHost1: '{{{HOST1}}}'
+        darkHost2: '{{{HOST2}}}'
+        darkHost3: '{{{HOST3}}}'
+      body_required: true
+      max_size: 2097152
+      timeout: 5

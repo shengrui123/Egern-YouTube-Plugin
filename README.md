@@ -10,6 +10,7 @@
 
 | 模组 | 功能 | 订阅地址 |
 | --- | --- | --- |
+| [网页自动深色模式](#网页自动深色模式) | 指定域名的 App 内网页跟随系统外观 | [AdaptiveDark.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/AdaptiveDark.Egern.yaml) |
 | 微信读书精简 · Maasea | 底栏红点、阅读社交提示、评论及个人页精简 | [WeRead.Clean.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/WeRead.Clean.Egern.yaml) |
 | 哈啰净化 · ZenmoFeiShi | 广告、推荐流、我的页及车主会员推广净化 | [HelloBike.Clean.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/HelloBike.Clean.Egern.yaml) |
 | 美团去广告 · ZenmoFeiShi | 开屏、底栏、购物车、搜索及推荐净化 | [Meituan.RemoveAds.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Meituan.RemoveAds.Egern.yaml) |
@@ -473,3 +474,14 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/YouTube.
 [导入模组](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/WeRead.Clean.Egern.yaml)。按用户提供的 [WeRead.sgmodule](https://github.com/Maasea/sgmodule/blob/master/WeRead.sgmodule) 与 weread.js 转换为 Egern 原生响应脚本，去除底栏红点、小圈子、阅读社交统计及部分个人页提示。review/list 会返回空评论列表，功能不限于去广告。配套脚本中的发现页分支未在源模组启用，本版保持一致。
 
 开启 HTTPS 解密并完全信任 Egern CA 后重启微信读书。原作者测试环境还关闭了通知和微信好友权限。已通过 7 个接口变体的原脚本对照测试，尚未真机验证；详细功能及限制见[适配说明](WeRead.Egern/README.md)。
+
+
+## 网页自动深色模式
+
+1. 将 [模组链接](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/AdaptiveDark.Egern.yaml) 添加到 Egern，启用 HTTPS 解密并安装、信任 Egern 证书。
+2. 默认可在 Safari 打开 https://example.com/ 测试。切换手机外观，观察页面是否跟随变化。
+3. 在模组参数中把 `HOST1` 改为目标网页的完整域名，如 `m.example.com`。可从 Egern 请求记录中查看域名。另有 `HOST2` 和 `HOST3` 可选，每项一个域名。保存后重新加载目标页面。
+
+HTTPS 解密会覆盖所填域名的全部流量，同一域名在其他 App 内也会受影响。请避开登录、银行、支付等敏感域名。若 App 因证书校验无法联网，请移除对应域名并重新连接。
+
+仅处理 2 MiB 以内、带完整 head 的 UTF-8 HTML 页面。脚本通过 CSS 媒体查询跟随网页收到的外观偏好，检测到部分自带深色样式时会跳过。原生界面、本地页面、强制浅色的 WebView 或限制内联样式的页面可能无效。滤镜可能影响背景图片、固定定位和已有深色区域。显示异常时请移除该域名并刷新。
