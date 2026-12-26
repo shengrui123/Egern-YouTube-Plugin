@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createCipheriv,createDecipheriv} from 'node:crypto';
-const src=fs.readFileSync(new URL('./scripts/chinamobile.yuheng.response.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../scripts/chinamobile.yuheng.response.js',import.meta.url),'utf8');
 const {default:run}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 const iv=Buffer.from('9791027341711819');
 function crypt(text,pen,decrypt=false){
@@ -13,7 +13,8 @@ async function process(path,data,pen){
  const cipher=crypt(JSON.stringify(data),pen);
  const body=pen===1?JSON.stringify({body:cipher}):cipher;
  const headers=new Headers({'X-PEN':String(pen),'Content-Length':String(body.length),'X-Keep':'yes'});
- const out=await run({request:{url:'https://client.app.coc.10086.cn/biz-orange/DN/'+path},response:{status:200,headers,text:async()=>body}});
+ const base=/^(homeArea|navigation)\//.test(path) ? 'h.app.coc.10086.cn/biz-orange/DH/' : 'client.app.coc.10086.cn/biz-orange/DN/';
+ const out=await run({request:{url:'https://'+base+path+'/?from=init/startInit'},response:{status:200,headers,text:async()=>body}});
  assert.ok(out?.body);assert.equal(headers.get('X-Keep'),'yes');assert.equal(headers.get('x-pen'),String(pen));
  const enc=pen===1?JSON.parse(out.body).body:out.body;
  return JSON.parse(crypt(enc,pen,true));
@@ -43,3 +44,10 @@ let read=false;
 assert.equal(await run({request:{url:'x'},response:{status:503,text:async()=>{read=true}}}),undefined);
 assert.equal(read,false);
 console.log('Malformed, empty and non-200 response checks passed');
+
+for (const pen of ['', '3']) {
+ const response={status:200,headers:new Headers({'x-pen':pen}),text:async()=>{read=true}};
+ assert.equal(await run({request:{url:'https://client.app.coc.10086.cn/biz-orange/DN/init/startInit'},response}),undefined);
+ assert.equal(read,false);
+}
+console.log('Unknown and missing x-pen skipped before body read');

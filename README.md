@@ -263,7 +263,7 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/CaiYun.C
 
 ## 中国移动开屏去广告
 
-[导入 / 更新模组](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml)，描述应显示“v3 · Yuheng 加密响应适配版”。安装并完全信任 Egern CA，开启 HTTPS 解密，停用其他中国移动去广告模组后重启 App。
+[导入 / 更新模组](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml)，描述应显示“v4 · Yuheng 中国移动去广告”。安装并完全信任 Egern CA，开启 HTTPS 解密，停用其他中国移动去广告模组后重启 App。
 
 本版根据用户提供的 [Yuheng 原脚本](https://github.com/Yuheng0101/X/blob/main/Scripts/ChinaMobile/NoAds.js)转换：对 x-pen 1/2 的加密响应解密、清理开屏字段后重新加密，并保留原脚本的首页及弹窗净化。配套脚本地址已配置，固定上游快照与原作者声明一并保留。移除 v2 的启动空响应和资源目录拦截，避免抢先截断脚本需要的响应。
 

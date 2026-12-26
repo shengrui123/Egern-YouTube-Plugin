@@ -3,15 +3,18 @@
 // Original notice and bundled encryption implementation are preserved below.
 export default async function(ctx) {
   if (!ctx.request || !ctx.response || ctx.response.status !== 200) return;
-  const body = await ctx.response.text();
+  const pen = ctx.response.headers.get('x-pen');
+  if (pen !== '1' && pen !== '2') return;
+  let body;
+  try { body = await ctx.response.text(); } catch { return; }
   if (!body) return { body };
   const stopped = {};
   let result;
   const done = (value) => { result = value; throw stopped; };
   try {
-    runUpstream({ url: ctx.request.url }, {
+    runUpstream({ url: ctx.request.url.split("?")[0].replace(/[/]$/, "") }, {
       body,
-      headers: { 'x-pen': ctx.response.headers.get('x-pen') || '' }
+      headers: { 'x-pen': pen }
     }, done);
   } catch (error) {
     if (error !== stopped) {

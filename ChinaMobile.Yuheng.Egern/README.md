@@ -10,7 +10,7 @@
 
 https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml
 
-描述应显示“v3 · Yuheng 加密响应适配版”。启用 HTTPS 解密，安装并完全信任 Egern CA，停用其他中国移动去广告模组后重启中国移动。脚本地址已配置，无需单独导入 Quantumult X 链接。
+描述应显示“v4 · Yuheng 中国移动去广告”。启用 HTTPS 解密，安装并完全信任 Egern CA，停用其他中国移动去广告模组后重启中国移动。脚本地址已配置，无需单独导入 Quantumult X 链接。
 
 ## 实现与范围
 
@@ -22,8 +22,8 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMob
 
 ## 验证与限制
 
-`node ChinaMobile.Yuheng.Egern/test.mjs`：使用 Node AES 生成两种格式的加密样本，运行实际打包脚本，再独立解密核对开屏字段、下拉、悬浮与弹窗处理，并检查错误码、损坏密文、空正文及非 200 响应。另检查 YAML 和 URL 匹配范围。
+`node ChinaMobile.Yuheng.Egern/test.mjs`：使用 Node AES 生成两种格式的加密样本，运行实际打包脚本，再独立解密核对开屏字段、下拉、悬浮与弹窗处理，并检查错误码、损坏密文、空正文及非 200 响应。运行 `python3 ChinaMobile.Yuheng.Egern/test_rules.py`（需要 PyYAML）检查上游 7 条规则、域名和脚本路径。
 
 尚未在 Egern / 中国移动 12.5.7 真机验证；该版本只有用户反馈，没有真实响应样本。若密钥、x-pen 或数据结构变化，原算法可能失效。已有缓存可能继续展示，成功的合成测试不代表真机去广告已成功。
 
-生成：`python3 ChinaMobile.Yuheng.Egern/build.py`。上游代码内嵌于生成文件，运行时不请求上游、不使用 eval 或 Function 动态执行。
+生成：`python3 ChinaMobile.Yuheng.Egern/build.py`。v4 校验快照后直接生成仓库根目录的 `scripts/chinamobile.yuheng.response.js`。缺少或不支持的 x-pen 直接放行。传入上游逻辑前移除查询参数和末尾斜杠，防止参数中的其他接口名干扰匹配。上游代码内嵌于生成文件，运行时不请求上游、不使用 eval 或 Function 动态执行。
