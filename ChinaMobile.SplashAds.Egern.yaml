@@ -1,19 +1,20 @@
-name: 中国移动去广告 · Yuheng
-description: v4 · Yuheng 中国移动去广告。处理开屏、首页下拉与悬浮广告、办理横幅和弹窗。需开启 HTTPS 解密并信任 Egern CA。请停用同类规则。
-author: Yuheng0101；shengrui123（Egern 适配）
+name: 中国移动去广告 · 墨鱼 + Yuheng
+description: v5 · 墨鱼 + Yuheng。净化开屏、首页、我的、云盘广告位及钱包推广。爱购和娱乐将显示空白页。解密范围含钱包域名。需开启 HTTPS 解密并信任 Egern CA。请停用同类规则。
+author: ddgksf2013、Yuheng0101；shengrui123（Egern 适配）
 homepage: https://github.com/shengrui123/Egern-YouTube-Plugin
 icon: https://raw.githubusercontent.com/luestr/IconResource/173d41fe13f74590ab9449ee1ae1feb7be2f2b5b/App_icon/120px/ChinaMobile.png
 # 固定上游快照，保留原作者声明；不在运行时下载或执行新的上游代码。
 # https://github.com/Yuheng0101/X/blob/main/Scripts/ChinaMobile/NoAds.js
 # 勿与返回空启动响应的旧规则并用，否则响应脚本无法获得真实加密数据。
+# https://ddgksf2013.top/rewrite/ChinaMobileAds.conf V1.0.2
 url_rewrites:
   - match: '^https?://h\.app\.coc\.10086\.cn/biz-orange/DH/popupWindow/getDetail/?(?:\?.*)?$'
     location: http://reject-200/
 scriptings:
   - http_response:
-      name: 中国移动 Yuheng 加密响应净化
-      match: '^https?://(?:client\.app\.coc\.10086\.cn/biz-orange/DN/(?:init/startInit|newTopPullSecond/getNewTopPullList|emotionMarket/getEmotionMarketNew|friendShake/getShakeList)|h\.app\.coc\.10086\.cn/biz-orange/DH/(?:homeArea/getTopAreaList|navigation/getNavigationNewInfo))/?(?:\?.*)?$'
-      script_url: https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/scripts/chinamobile.yuheng.response.js?v=4
+      name: 中国移动联合净化
+      match: '^https?://(?:client\.app\.coc\.10086\.cn/biz-orange/DN/(?:init/startInit|newTopPullSecond/getNewTopPullList|emotionMarket/getEmotionMarketNew|friendShake/getShakeList|bottomNavigationService/getNavigationInfo|init/getNavigation|homePage/getTopAreaList|myPageNew/getMyPageNew|mypage/getMyPageWaterFall|multipleInterfaces/aggregationData|homepagePopup/getSortInfo|dropsAdverService/getDropsAdverNew|explorePage/getAdverListNew)|h\.app\.coc\.10086\.cn/biz-orange/DH/(?:homeArea/getTopAreaList|navigation/getNavigationNewInfo)|apm\.app\.coc\.10086\.cn/biz-orange/DN/titleBar/getMetaverse|ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos|fintech\.12580life\.com/fintech/wallet/v1/(?:floor/banner|cornerContentQuery))/?(?:\?.*)?$'
+      script_url: https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/scripts/chinamobile.yuheng.response.js?v=5
       body_required: true
       max_size: 4194304
       timeout: 15
@@ -23,3 +24,17 @@ mitm:
     includes:
       - client.app.coc.10086.cn
       - h.app.coc.10086.cn
+      - apm.app.coc.10086.cn
+      - ad.mcloud.139.com
+      - fintech.12580life.com
+      - dev.coc.10086.cn
+
+map_locals:
+  - match: '^https://dev\.coc\.10086\.cn/(?:__egern_chinamobile_blank__/(?:aigou|entertainment)(?:\?.*)?|coc3/canvas/rightsmarket-h5-canvas/online/home\?(?:[^#]*&)?channelCode=P00000008211(?:&[^#]*)?)$'
+    status_code: 200
+    headers:
+      Content-Type: text/html; charset=utf-8
+      Cache-Control: no-store
+      Content-Security-Policy: "default-src 'none'"
+      Referrer-Policy: no-referrer
+    body: '<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>'

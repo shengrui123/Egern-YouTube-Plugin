@@ -21,7 +21,7 @@
 | 高德地图去广告 | 清理开屏、搜索、路线、导航及打车页推广 | [Amap.RemoveAds.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Amap.RemoveAds.Egern.yaml) |
 | 米家开屏去广告 | 清空 `openingBanner` 开屏推荐响应 | [MiHome.SplashAds.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/MiHome.SplashAds.Egern.yaml) |
 | 彩云天气净化 | 去除广告与推广，保留旧版会员响应伪装 | [CaiYun.Clean.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/CaiYun.Clean.Egern.yaml) |
-| 中国移动开屏去广告 | Yuheng 加密响应适配，清理开屏、首页与弹窗广告 | [ChinaMobile.SplashAds.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml) |
+| 中国移动去广告 · 墨鱼 + Yuheng | 开屏、导航、首页、我的、弹窗、云盘广告位与钱包推广 | [ChinaMobile.SplashAds.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml) |
 | 中国联通净化 | 屏蔽广告与营销请求，精简首页及我的页面 | [ChinaUnicom.Clean.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaUnicom.Clean.Egern.yaml) |
 | 航旅纵横净化 | 清理开屏、推广、榜单及部分会员入口 | [Umetrip.Clean.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Umetrip.Clean.Egern.yaml) |
 | 哔哩哔哩去广告 | 清理开屏、信息流、动态、评论、搜索与直播间广告 | [Bilibili.RemoveAds.Egern.yaml](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/Bilibili.RemoveAds.Egern.yaml) |
@@ -263,11 +263,9 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/CaiYun.C
 
 ## 中国移动开屏去广告
 
-[导入 / 更新模组](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml)，描述应显示“v4 · Yuheng 中国移动去广告”。安装并完全信任 Egern CA，开启 HTTPS 解密，停用其他中国移动去广告模组后重启 App。
+[导入 / 更新 v5 墨鱼 + Yuheng](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml)。开启 HTTPS 解密并信任 Egern CA，停用同类规则后重启 App。
 
-本版根据用户提供的 [Yuheng 原脚本](https://github.com/Yuheng0101/X/blob/main/Scripts/ChinaMobile/NoAds.js)转换：对 x-pen 1/2 的加密响应解密、清理开屏字段后重新加密，并保留原脚本的首页及弹窗净化。配套脚本地址已配置，固定上游快照与原作者声明一并保留。移除 v2 的启动空响应和资源目录拦截，避免抢先截断脚本需要的响应。
-
-两种加密格式的实际打包脚本已通过合成样本测试，覆盖开屏、下拉、悬浮、首页区域、办理横幅、弹窗及异常放行。尚未进行 Egern / 中国移动 12.5.7 真机验证，不能据此保证开屏已解决。详细范围、安装及原作者使用声明见 [适配说明](ChinaMobile.Yuheng.Egern/README.md)。
+合并 ddgksf2013 和 Yuheng0101 两套规则，按响应格式处理开屏。爱购、娱乐可能显示空白页，解密范围含钱包域名。合成测试已通过，未做真机验证。详见[影响范围、来源与测试](ChinaMobile.Yuheng.Egern/README.md)。
 
 ## 中国联通净化
 

@@ -8,7 +8,7 @@ source=source.decode('utf-8')
 wrapper='''// Egern adaptation of Yuheng0101/X ChinaMobile/NoAds.js.
 // Fixed upstream SHA-256: 26d560b8c5fa038bc0f8f0ac751b1739e72b3c9d228a1bee064c420bfb5c76dd
 // Original notice and bundled encryption implementation are preserved below.
-export default async function(ctx) {
+async function yuheng(ctx) {
   if (!ctx.request || !ctx.response || ctx.response.status !== 200) return;
   const pen = ctx.response.headers.get('x-pen');
   if (pen !== '1' && pen !== '2') return;
@@ -39,4 +39,16 @@ function runUpstream($request, $response, $done) {
 '''
 target = root.parent / 'scripts' / 'chinamobile.yuheng.response.js'
 target.parent.mkdir(exist_ok=True)
-target.write_text(wrapper + source + '\n}\n', encoding='utf-8')
+dd = (root / 'upstream/chinamobile.ads.js').read_bytes()
+if sha256(dd).hexdigest() != '3dc67ec588d2785c115f1253079c45c760af89dc95fd67c2ecfc4ac52ed48a33':
+    raise SystemExit('Unexpected ddgksf2013 snapshot')
+dd = dd.decode('utf-8')
+# Keep upstream transforms and response codec intact. Egern serves placeholders locally.
+core = dd[dd.index('  const MATERIAL'):dd.index("  if (typeof module!=='undefined'")]
+adapter = (root / 'combined.js').read_text()
+moyu = '''function moyu(req, res) {
+  const BLANK_BASE = 'https://dev.coc.10086.cn/__egern_chinamobile_blank__/';
+''' + core + '''  return rewrite(req, res);
+}
+'''
+target.write_text(adapter + moyu + wrapper + source + '\n}\n', encoding='utf-8')

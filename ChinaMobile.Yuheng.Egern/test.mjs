@@ -51,3 +51,49 @@ for (const pen of ['', '3']) {
  assert.equal(read,false);
 }
 console.log('Unknown and missing x-pen skipped before body read');
+
+// Use the pinned upstream module as an interoperability fixture.
+import {createRequire} from 'node:module';
+const dd = createRequire(import.meta.url)('./upstream/chinamobile.ads.js');
+const dn='https://client.app.coc.10086.cn/biz-orange/DN/';
+async function apply(url,body,pen='',method='POST'){
+ const headers=new Headers({'Content-Length':'123','x-pen':pen});
+ const out=await run({request:{url,method},response:{status:200,headers,text:async()=>body}});
+ if(out?.body!==undefined && out.body!==body)assert.equal(headers.has('Content-Length'),false);
+ return out?.body??body;
+}
+const nav=[{navigationId:'CT00033'},{navigationId:'ZF10001'}];
+const cases=[
+ ['init/startInit',{startImgurl:'ad',videoUrl:'ad',keep:1},{startImgurl:'',videoUrl:'',keep:1}],
+ ['homePage/getTopAreaList',{pageCode:'00278',areaList:[{areaId:'20250829006'},{areaId:'ad'}]},{pageCode:'00278',areaList:[{areaId:'20250829006'}]}],
+ ['myPageNew/getMyPageNew',{areaList:[{areaId:'20230721012'}]},{areaList:[]}],
+ ['mypage/getMyPageWaterFall',[1],[]],
+ ['multipleInterfaces/aggregationData',{popUpList:[1],esimPopup:[1]},{popUpList:[],esimPopup:[1]}],
+ ['homepagePopup/getSortInfo',{popupSort:[{popupType:'3'}]},{popupSort:[]}],
+ ['dropsAdverService/getDropsAdverNew',{iconUrl:'ad',showNum:1},undefined],
+ ['titleBar/getMetaverse',{areaList:[{areaId:'20230906002'}]},{areaList:[]}],
+ ['explorePage/getAdverListNew',{pageCode:'00134',areaList:[1]},{pageCode:'00134',areaList:[]}],
+ ['bottomNavigationService/getNavigationInfo',{configProvinceList:[{navigationList:nav}]}],
+ ['init/getNavigation',{bnavigationService:{navigationList:nav}}]
+];
+for(const [path,input,expected] of cases)for(const pen of ['', '14']){
+ const url=(path.startsWith('titleBar')?dn.replace('client.','apm.'):dn)+path+'/?test=1';
+ const plain=JSON.stringify({retCode:'000000',rspBody:input});
+ const body=pen?dd.b64encode(dd.cbc(dd.utf8encode(plain),false)):plain;
+ const out=await apply(url,body,pen);
+ const r=JSON.parse(pen?dd.utf8decode(dd.cbc(dd.b64decode(out),true)):out).rspBody;
+ if(path.includes('Navigation')){
+   const list=(r.bnavigationService||r.configProvinceList[0]).navigationList;
+   assert.deepEqual([list[0],list[3]],nav);
+   assert.deepEqual(list.slice(1,3).map(i=>i.navigationUrl),['aigou','entertainment'].map(s=>'https://dev.coc.10086.cn/__egern_chinamobile_blank__/'+s));
+ }else assert.deepEqual(r,expected,path);
+}
+const wallet='https://fintech.12580life.com/fintech/wallet/v1/';
+for(const [url,input,expected] of [
+ [wallet+'cornerContentQuery',{list:[{angularContent:'ad'},{id:1}]},{list:[{id:1}]}],
+ [wallet+'floor/banner',{list:[1],keep:1},{list:[],keep:1}],
+ ['https://ad.mcloud.139.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos',{body:[{adPosId:66283},{id:2}]},{body:[{id:2}]}]
+])assert.deepEqual(JSON.parse(await apply(url,JSON.stringify(input),'','GET')),expected);
+assert.equal(await apply(dn+'init/startInit','invalid','14'),'invalid');
+assert.equal(await apply(dn+'init/startInit','{}','3'),'{}');
+console.log('11 ddgksf2013 routes (JSON and x-pen 14), 3 JSON filters and fallback passed');

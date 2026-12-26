@@ -6,7 +6,7 @@ here = Path(__file__).resolve().parent
 module = yaml.safe_load((here.parent / 'ChinaMobile.SplashAds.Egern.yaml').read_text())
 source = (here / 'upstream/NoAds.js').read_text().split('*/', 1)[0]
 hosts = re.search(r'^hostname = (.+)$', source, re.M)[1].split(', ')
-assert module['mitm']['hostnames']['includes'] == hosts
+assert module['mitm']['hostnames']['includes'] == hosts + ['apm.app.coc.10086.cn','ad.mcloud.139.com','fintech.12580life.com','dev.coc.10086.cn']
 script, = [item['http_response'] for item in module['scriptings']]
 rewrite, = module['url_rewrites']
 assert rewrite['location'] == 'http://reject-200/'
@@ -25,3 +25,26 @@ for pattern, kind in rules:
         for bad in (url + 'Other', url.replace('10086.cn', '10086.cn.example.org')):
             assert not any(re.search(item['match'], bad) for item in (rewrite, script))
 print('All 7 upstream routes, host restrictions and subscription path passed')
+
+dd = (here / 'upstream/ChinaMobileAds.conf').read_text()
+local, = module['map_locals']
+patterns = [x['match'] for x in (script, rewrite, local)]
+def hits(url):
+    return [i for i, pat in enumerate(patterns) if re.search(pat, url)]
+
+routes = re.findall(r'^(\S+) url (?:script-response-body|jsonjq-response-body)', dd, re.M)
+assert len(routes) == 14
+for pattern in routes:
+    url = pattern[1:].replace('\\', '')
+    assert hits(url) == hits(url + '/?a=1') == [0], url
+    assert hits(url + 'Other') == []
+    assert url.split('/')[2] in module['mitm']['hostnames']['includes']
+dev = 'https://dev.coc.10086.cn/'
+for slug in ['aigou', 'entertainment']:
+    assert hits(dev + '__egern_chinamobile_blank__/' + slug) == [2]
+home = dev + 'coc3/canvas/rightsmarket-h5-canvas/online/home?'
+assert hits(home + 'channelCode=P00000008211') == [2]
+assert hits(home + 'x=1&channelCode=P00000008211&y=2') == [2]
+assert hits(home + 'channelCode=P000000082110') == []
+assert hits(home + 'otherchannelCode=P00000008211') == []
+print('All 16 ddgksf2013 routes including local pages passed')
