@@ -7,12 +7,12 @@ module = yaml.safe_load((here.parent / 'ChinaMobile.SplashAds.Egern.yaml').read_
 source = (here / 'upstream/NoAds.js').read_text().split('*/', 1)[0]
 hosts = re.search(r'^hostname = (.+)$', source, re.M)[1].split(', ')
 assert module['mitm']['hostnames']['includes'] == hosts + ['apm.app.coc.10086.cn','ad.mcloud.139.com','fintech.12580life.com','dev.coc.10086.cn']
-script, = [item['http_response'] for item in module['scriptings']]
+script, = [item['http_response'] for item in module['scriptings'] if 'http_response' in item]
 rewrite, = module['url_rewrites']
 assert rewrite['location'] == 'http://reject-200/'
 assert script['body_required'] and script['update_interval'] == 86400
-assert script['script_url'].split('?')[0].endswith('/main/scripts/chinamobile.yuheng.response.js')
-assert (here.parent / 'scripts/chinamobile.yuheng.response.js').is_file()
+assert script['script_url'].split('?')[0].endswith('/main/scripts/chinamobile.v6.js')
+assert (here.parent / 'scripts/chinamobile.v6.js').is_file()
 rules = re.findall(r'^([^ ]+) url (script-response-body|reject-200)\b', source, re.M)
 assert len(rules) == 7
 for pattern, kind in rules:
@@ -48,3 +48,8 @@ assert hits(home + 'x=1&channelCode=P00000008211&y=2') == [2]
 assert hits(home + 'channelCode=P000000082110') == []
 assert hits(home + 'otherchannelCode=P00000008211') == []
 print('All 16 ddgksf2013 routes including local pages passed')
+
+probe = module['scriptings'][0]['http_request']
+assert probe['script_url'] == script['script_url']
+assert re.fullmatch(probe['match'], 'https://client.app.coc.10086.cn/__egern_cmcc_v6__')
+assert hits('https://client.app.coc.10086.cn:443/biz-orange/DN/init/startInit') == [0]

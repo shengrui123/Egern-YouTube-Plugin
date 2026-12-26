@@ -1,5 +1,5 @@
 name: 中国移动去广告 · 墨鱼 + Yuheng
-description: v5 · 墨鱼 + Yuheng。净化开屏、首页、我的、云盘广告位及钱包推广。爱购和娱乐将显示空白页。解密范围含钱包域名。需开启 HTTPS 解密并信任 Egern CA。请停用同类规则。
+description: v6 · 墨鱼 + Yuheng。净化开屏、首页、我的、云盘广告位及钱包推广。爱购和娱乐将显示空白页。解密范围含钱包域名。需开启 HTTPS 解密并信任 Egern CA。请停用同类规则。
 author: ddgksf2013、Yuheng0101；shengrui123（Egern 适配）
 homepage: https://github.com/shengrui123/Egern-YouTube-Plugin
 icon: https://raw.githubusercontent.com/luestr/IconResource/173d41fe13f74590ab9449ee1ae1feb7be2f2b5b/App_icon/120px/ChinaMobile.png
@@ -8,13 +8,19 @@ icon: https://raw.githubusercontent.com/luestr/IconResource/173d41fe13f74590ab94
 # 勿与返回空启动响应的旧规则并用，否则响应脚本无法获得真实加密数据。
 # https://ddgksf2013.top/rewrite/ChinaMobileAds.conf V1.0.2
 url_rewrites:
-  - match: '^https?://h\.app\.coc\.10086\.cn/biz-orange/DH/popupWindow/getDetail/?(?:\?.*)?$'
+  - match: '^https?://h\.app\.coc\.10086\.cn(?::443)?/biz-orange/DH/popupWindow/getDetail/?(?:\?.*)?$'
     location: http://reject-200/
 scriptings:
+  - http_request:
+      name: 中国移动本地检测 v6
+      match: '^https://client\.app\.coc\.10086\.cn(?::443)?/__egern_cmcc_v6__/?(?:\?.*)?$'
+      script_url: https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/scripts/chinamobile.v6.js
+      timeout: 10
+      update_interval: 86400
   - http_response:
-      name: 中国移动联合净化
-      match: '^https?://(?:client\.app\.coc\.10086\.cn/biz-orange/DN/(?:init/startInit|newTopPullSecond/getNewTopPullList|emotionMarket/getEmotionMarketNew|friendShake/getShakeList|bottomNavigationService/getNavigationInfo|init/getNavigation|homePage/getTopAreaList|myPageNew/getMyPageNew|mypage/getMyPageWaterFall|multipleInterfaces/aggregationData|homepagePopup/getSortInfo|dropsAdverService/getDropsAdverNew|explorePage/getAdverListNew)|h\.app\.coc\.10086\.cn/biz-orange/DH/(?:homeArea/getTopAreaList|navigation/getNavigationNewInfo)|apm\.app\.coc\.10086\.cn/biz-orange/DN/titleBar/getMetaverse|ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos|fintech\.12580life\.com/fintech/wallet/v1/(?:floor/banner|cornerContentQuery))/?(?:\?.*)?$'
-      script_url: https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/scripts/chinamobile.yuheng.response.js?v=5
+      name: 中国移动联合净化 v6
+      match: '^https?://(?:client\.app\.coc\.10086\.cn(?::443)?/biz-orange/DN/(?:init/startInit|newTopPullSecond/getNewTopPullList|emotionMarket/getEmotionMarketNew|friendShake/getShakeList|bottomNavigationService/getNavigationInfo|init/getNavigation|homePage/getTopAreaList|myPageNew/getMyPageNew|mypage/getMyPageWaterFall|multipleInterfaces/aggregationData|homepagePopup/getSortInfo|dropsAdverService/getDropsAdverNew|explorePage/getAdverListNew)|h\.app\.coc\.10086\.cn(?::443)?/biz-orange/DH/(?:homeArea/getTopAreaList|navigation/getNavigationNewInfo)|apm\.app\.coc\.10086\.cn(?::443)?/biz-orange/DN/titleBar/getMetaverse|ad\.mcloud\.139\.com/advertapi/adv-filter/adv-filter/AdInfoFilter/getAdInfos|fintech\.12580life\.com/fintech/wallet/v1/(?:floor/banner|cornerContentQuery))/?(?:\?.*)?$'
+      script_url: https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/scripts/chinamobile.v6.js
       body_required: true
       max_size: 4194304
       timeout: 15
@@ -30,7 +36,7 @@ mitm:
       - dev.coc.10086.cn
 
 map_locals:
-  - match: '^https://dev\.coc\.10086\.cn/(?:__egern_chinamobile_blank__/(?:aigou|entertainment)(?:\?.*)?|coc3/canvas/rightsmarket-h5-canvas/online/home\?(?:[^#]*&)?channelCode=P00000008211(?:&[^#]*)?)$'
+  - match: '^https://dev\.coc\.10086\.cn(?::443)?/(?:__egern_chinamobile_blank__/(?:aigou|entertainment)(?:\?.*)?|coc3/canvas/rightsmarket-h5-canvas/online/home\?(?:[^#]*&)?channelCode=P00000008211(?:&[^#]*)?)$'
     status_code: 200
     headers:
       Content-Type: text/html; charset=utf-8

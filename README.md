@@ -263,9 +263,9 @@ https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/CaiYun.C
 
 ## 中国移动开屏去广告
 
-[导入 / 更新 v5 墨鱼 + Yuheng](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml)。开启 HTTPS 解密并信任 Egern CA，停用同类规则后重启 App。
+[导入 / 更新 v6 墨鱼 + Yuheng](https://raw.githubusercontent.com/shengrui123/Egern-YouTube-Plugin/main/ChinaMobile.SplashAds.Egern.yaml)。开启 HTTPS 解密并信任 Egern CA，停用同类规则后重启 App。
 
-合并 ddgksf2013 和 Yuheng0101 两套规则，按响应格式处理开屏。爱购、娱乐可能显示空白页，解密范围含钱包域名。合成测试已通过，未做真机验证。详见[影响范围、来源与测试](ChinaMobile.Yuheng.Egern/README.md)。
+合并 ddgksf2013 和 Yuheng0101 两套规则，按响应格式处理开屏。可在 Safari 打开 [v6 本地检测页](https://client.app.coc.10086.cn/__egern_cmcc_v6__) 查看命中情况。爱购、娱乐可能显示空白页，解密范围含钱包域名。合成测试已通过，未做真机验证。详见[影响范围、来源与测试](ChinaMobile.Yuheng.Egern/README.md)。
 
 ## 中国联通净化
 

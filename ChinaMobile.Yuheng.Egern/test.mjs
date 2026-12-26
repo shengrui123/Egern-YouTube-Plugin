@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {createCipheriv,createDecipheriv} from 'node:crypto';
-const src=fs.readFileSync(new URL('../scripts/chinamobile.yuheng.response.js',import.meta.url),'utf8');
+const src=fs.readFileSync(new URL('../scripts/chinamobile.v6.js',import.meta.url),'utf8');
 const {default:run}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 const iv=Buffer.from('9791027341711819');
 function crypt(text,pen,decrypt=false){
@@ -22,7 +22,7 @@ async function process(path,data,pen){
 for(const pen of [1,2]){
  const data={retCode:'000000',rspBody:{startImgurl:'ad.jpg',actionUrl:'https://ad.test',riskSwitch:'0',mZoneSwitchState:'1',appletLogSwitch:'1',gsmIsShow:'1',sdkAdWaitTime:5,account:'keep'}};
  const out=await process('init/startInit',data,pen);
- assert.deepEqual(out.rspBody,{startImgurl:'',actionUrl:'',riskSwitch:'1',mZoneSwitchState:'0',appletLogSwitch:'0',gsmIsShow:'0',sdkAdWaitTime:-1,account:'keep'});
+ assert.deepEqual(out.rspBody,{startImgurl:'',actionUrl:'',riskSwitch:'0',mZoneSwitchState:'1',appletLogSwitch:'1',gsmIsShow:'1',sdkAdWaitTime:-1,account:'keep'});
  assert.deepEqual((await process('newTopPullSecond/getNewTopPullList',{retCode:'000000',rspBody:{areaList:[{ad:1}],keep:1}},pen)).rspBody,{areaList:[],keep:1});
  assert.deepEqual((await process('emotionMarket/getEmotionMarketNew',{retCode:'000000',rspBody:{pageList:[{ad:1}],keep:1}},pen)).rspBody,{pageList:[],keep:1});
  assert.deepEqual((await process('friendShake/getShakeList',{retCode:'000000',rspBody:{friendShakeDbs:[1],keep:1}},pen)).rspBody,{friendShakeDbs:[],keep:1});
@@ -45,12 +45,12 @@ assert.equal(await run({request:{url:'x'},response:{status:503,text:async()=>{re
 assert.equal(read,false);
 console.log('Malformed, empty and non-200 response checks passed');
 
-for (const pen of ['', '3']) {
+for (const pen of ['3']) {
  const response={status:200,headers:new Headers({'x-pen':pen}),text:async()=>{read=true}};
  assert.equal(await run({request:{url:'https://client.app.coc.10086.cn/biz-orange/DN/init/startInit'},response}),undefined);
  assert.equal(read,false);
 }
-console.log('Unknown and missing x-pen skipped before body read');
+console.log('Unknown x-pen skipped before body read');
 
 // Use the pinned upstream module as an interoperability fixture.
 import {createRequire} from 'node:module';
@@ -76,12 +76,13 @@ const cases=[
  ['bottomNavigationService/getNavigationInfo',{configProvinceList:[{navigationList:nav}]}],
  ['init/getNavigation',{bnavigationService:{navigationList:nav}}]
 ];
-for(const [path,input,expected] of cases)for(const pen of ['', '14']){
+for(const [path,input,expected] of cases)for(const pen of ['', '1', '2', '14']){
  const url=(path.startsWith('titleBar')?dn.replace('client.','apm.'):dn)+path+'/?test=1';
  const plain=JSON.stringify({retCode:'000000',rspBody:input});
- const body=pen?dd.b64encode(dd.cbc(dd.utf8encode(plain),false)):plain;
+ const body=pen==='1'?JSON.stringify({body:crypt(plain,1),keep:true}):pen==='2'?crypt(plain,2):pen?dd.b64encode(dd.cbc(dd.utf8encode(plain),false)):plain;
  const out=await apply(url,body,pen);
- const r=JSON.parse(pen?dd.utf8decode(dd.cbc(dd.b64decode(out),true)):out).rspBody;
+ if(pen==='1')assert.equal(JSON.parse(out).keep,true);
+ const r=JSON.parse(pen==='1'?crypt(JSON.parse(out).body,1,true):pen==='2'?crypt(out,2,true):pen?dd.utf8decode(dd.cbc(dd.b64decode(out),true)):out).rspBody;
  if(path.includes('Navigation')){
    const list=(r.bnavigationService||r.configProvinceList[0]).navigationList;
    assert.deepEqual([list[0],list[3]],nav);
@@ -96,4 +97,15 @@ for(const [url,input,expected] of [
 ])assert.deepEqual(JSON.parse(await apply(url,JSON.stringify(input),'','GET')),expected);
 assert.equal(await apply(dn+'init/startInit','invalid','14'),'invalid');
 assert.equal(await apply(dn+'init/startInit','{}','3'),'{}');
-console.log('11 ddgksf2013 routes (JSON and x-pen 14), 3 JSON filters and fallback passed');
+console.log('11 ddgksf2013 routes (JSON and x-pen 1/2/14), 3 JSON filters and fallback passed');
+let stats;
+const storage={getJSON:()=>stats,setJSON:(_,s)=>{stats=s}};
+const probe=async()=>run({request:{url:'https://client.app.coc.10086.cn/__egern_cmcc_v6__'},storage,respond:r=>r});
+assert.match((await probe()).body,/已改写 0/);
+const url=dn.replace('.cn/','.cn:443/')+'emotionMarket/getEmotionMarketNew?token=test_secret';
+const input=JSON.stringify({retCode:'000000',rspBody:{pageList:[1]}});
+const changed=await run({storage,request:{url,method:'GET'},response:{status:200,headers:new Headers(),text:async()=>input}});
+assert.deepEqual(JSON.parse(changed.body).rspBody.pageList,[]);
+assert.match((await probe()).body,/已改写 1/);
+assert(!JSON.stringify(stats).includes('test_secret'));
+console.log('Local diagnostics and port normalization passed');
